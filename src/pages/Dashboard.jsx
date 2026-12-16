@@ -9,7 +9,9 @@ import {
   toolUsage,
   totalInUseHours,
 } from '../lib/dashboardStats'
-import DashboardCard, { BarList, BigNumber } from '../components/DashboardCard'
+import DashboardCard, { BarList, SegmentedBar, StatTile } from '../components/DashboardCard'
+import { STATUS_COLORS } from '../components/StatusBadge'
+import { CheckCircleIcon, ClockIcon, LayersIcon, LightbulbIcon } from '../components/Icons'
 import Spinner from '../components/Spinner'
 import { ErrorMessage } from '../components/AuthCard'
 
@@ -35,12 +37,15 @@ export default function Dashboard() {
 
   if (loading || departmentsLoading) return <Spinner />
 
-  const inUseCount = useCases.filter((u) => u.status === 'In use').length
+  const statusRows = countByStatus(useCases, STATUSES)
+  const countOf = (status) => statusRows.find((r) => r.label === status)?.value ?? 0
+  const inUseCount = countOf('In use')
+  const toReview = countOf('Idea') + countOf('Testing')
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold text-slate-900">Dashboard</h1>
-      <p className="mt-1 text-sm text-slate-500">
+      <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Dashboard</h1>
+      <p className="mt-1.5 text-slate-500">
         Hours saved by AI across the company, from {useCases.length} use case
         {useCases.length === 1 ? '' : 's'}.
       </p>
@@ -51,18 +56,37 @@ export default function Dashboard() {
         </div>
       )}
 
-      <div className="mt-6 grid gap-4 md:grid-cols-2">
-        <DashboardCard
-          title="Total hours saved per week"
-          subtitle={`In use only (${inUseCount} use case${inUseCount === 1 ? '' : 's'})`}
-        >
-          <BigNumber value={totalInUseHours(useCases)} unit="h/week" />
-        </DashboardCard>
+      <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatTile
+          label="Total hours saved per week"
+          value={totalInUseHours(useCases)}
+          unit="h/week"
+          hint="In use only"
+          icon={ClockIcon}
+          accent="indigo"
+        />
+        <StatTile
+          label="In use"
+          value={inUseCount}
+          hint={`use case${inUseCount === 1 ? '' : 's'} saving time today`}
+          icon={CheckCircleIcon}
+          accent="emerald"
+        />
+        <StatTile
+          label="In the pipeline"
+          value={toReview}
+          hint="Idea or Testing"
+          icon={LightbulbIcon}
+          accent="blue"
+        />
+        <StatTile label="All use cases" value={useCases.length} hint="every status" icon={LayersIcon} />
+      </div>
 
-        <DashboardCard title="Use cases per status" subtitle="All use cases">
-          <BarList rows={countByStatus(useCases, STATUSES)} />
-        </DashboardCard>
+      <DashboardCard className="mt-4" title="Use cases per status" subtitle="All use cases">
+        <SegmentedBar rows={statusRows.map((r) => ({ ...r, color: STATUS_COLORS[r.label] }))} />
+      </DashboardCard>
 
+      <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <DashboardCard title="Hours saved per week by department" subtitle="In use only">
           <BarList rows={hoursByDepartment(useCases, departments)} unit="h" />
         </DashboardCard>

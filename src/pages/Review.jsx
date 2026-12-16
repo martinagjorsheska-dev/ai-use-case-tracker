@@ -2,12 +2,13 @@ import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { STATUSES } from '../lib/constants'
 import { useDepartments } from '../lib/departments'
-import StatusBadge from '../components/StatusBadge'
+import StatusBadge, { ToolBadge } from '../components/StatusBadge'
 import Spinner from '../components/Spinner'
 import { ErrorMessage } from '../components/AuthCard'
+import { Avatar } from '../components/Icons'
 
 const selectClass =
-  'rounded-md border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500'
+  'rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 focus:outline-none'
 
 // Manager page: every use case from every employee. RLS returns all rows only
 // to managers; the database trigger lets them change only status and comment.
@@ -49,12 +50,12 @@ export default function Review() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold text-slate-900">Review use cases</h1>
-      <p className="mt-1 text-sm text-slate-500">All use cases from all employees, newest first.</p>
+      <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Review use cases</h1>
+      <p className="mt-1.5 text-slate-500">All use cases from all employees, newest first.</p>
 
-      <div className="mt-6 flex flex-wrap items-end gap-4">
+      <div className="card z-10 mt-8 sm:sticky sm:top-[4.5rem] flex flex-wrap items-end gap-4 p-4">
         <div>
-          <label htmlFor="statusFilter" className="block text-xs font-medium uppercase tracking-wide text-slate-500">
+          <label htmlFor="statusFilter" className="block text-xs font-medium text-slate-500">
             Status
           </label>
           <select
@@ -72,7 +73,7 @@ export default function Review() {
           </select>
         </div>
         <div>
-          <label htmlFor="departmentFilter" className="block text-xs font-medium uppercase tracking-wide text-slate-500">
+          <label htmlFor="departmentFilter" className="block text-xs font-medium text-slate-500">
             Department
           </label>
           <select
@@ -101,7 +102,8 @@ export default function Review() {
           </button>
         )}
         <p className="ml-auto pb-2 text-sm text-slate-500">
-          {visible.length} of {useCases.length} use case{useCases.length === 1 ? '' : 's'}
+          <span className="font-semibold text-slate-900">{visible.length}</span> of {useCases.length} use case
+          {useCases.length === 1 ? '' : 's'}
         </p>
       </div>
 
@@ -112,7 +114,7 @@ export default function Review() {
       {loading ? (
         <Spinner />
       ) : visible.length === 0 ? (
-        <div className="mt-4 rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-600">
+        <div className="card mt-4 p-12 text-center text-slate-500">
           {useCases.length === 0 ? 'No use cases yet.' : 'No use cases match these filters.'}
         </div>
       ) : (
@@ -152,21 +154,44 @@ function ReviewCard({ useCase, onSaved }) {
   }
 
   return (
-    <li className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <li
+      className={`card relative overflow-hidden p-6 ${
+        useCase.status === 'Idea' ? 'ring-1 ring-blue-100' : ''
+      }`}
+    >
+      {useCase.status === 'Idea' && (
+        <span className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-blue-400 to-indigo-500" />
+      )}
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="font-semibold text-slate-900">{useCase.title}</h2>
-          <p className="mt-0.5 text-sm text-slate-500">
-            {useCase.profiles?.full_name ?? 'Unknown author'} · {useCase.departments?.name ?? '—'} ·{' '}
-            {useCase.ai_tool} · {Number(useCase.hours_saved_per_week)} h/week
-          </p>
+        <div className="flex min-w-0 items-start gap-3">
+          <Avatar name={useCase.profiles?.full_name} className="h-10 w-10 text-sm" />
+          <div className="min-w-0">
+            <h2 className="font-semibold text-slate-900">{useCase.title}</h2>
+            <p className="mt-0.5 text-sm text-slate-500">
+              {useCase.profiles?.full_name ?? 'Unknown author'} · {useCase.departments?.name ?? '—'}
+            </p>
+          </div>
         </div>
-        <StatusBadge status={useCase.status} />
+        <div className="flex flex-wrap items-center gap-2">
+          {useCase.status === 'Idea' && (
+            <span className="rounded-full bg-blue-600 px-2 py-0.5 text-xs font-semibold text-white">
+              Needs review
+            </span>
+          )}
+          <StatusBadge status={useCase.status} />
+        </div>
       </div>
 
-      <p className="mt-3 whitespace-pre-line text-sm text-slate-700">{useCase.problem}</p>
+      <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-slate-700">{useCase.problem}</p>
 
-      <div className="mt-4 grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-[10rem_1fr_auto] sm:items-end">
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+        <ToolBadge tool={useCase.ai_tool} />
+        <span className="font-medium tabular-nums text-slate-900">
+          {Number(useCase.hours_saved_per_week)} h/week
+        </span>
+      </div>
+
+      <div className="mt-5 grid gap-3 rounded-xl bg-slate-50 p-4 ring-1 ring-inset ring-slate-100 sm:grid-cols-[10rem_1fr_auto] sm:items-end">
         <div>
           <label htmlFor={`status-${useCase.id}`} className="block text-xs font-medium text-slate-500">
             Status
@@ -206,12 +231,16 @@ function ReviewCard({ useCase, onSaved }) {
         <button
           onClick={handleSave}
           disabled={!dirty || busy}
-          className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40"
+          className={
+            dirty
+              ? 'btn-primary'
+              : 'inline-flex cursor-not-allowed items-center justify-center rounded-lg bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-400 ring-1 ring-inset ring-slate-200'
+          }
         >
           {busy ? 'Saving…' : 'Save'}
         </button>
       </div>
-      {saved && !dirty && <p className="mt-2 text-sm text-emerald-700">Saved.</p>}
+      {saved && !dirty && <p className="mt-2 text-sm font-medium text-emerald-700">✓ Saved. The employee can see it now.</p>}
       {error && (
         <div className="mt-2">
           <ErrorMessage>{error}</ErrorMessage>
