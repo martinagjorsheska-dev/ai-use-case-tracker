@@ -21,6 +21,7 @@ so **main must always be deployable**.
 ├── CLAUDE.md
 ├── README.md             # what the app does, live link, demo login, security, setup
 ├── .env.example            # variable names only, no values
+├── .github/workflows/ci.yml # tests + build on every PR and push to main
 ├── .claude/skills/         # custom Claude Code skills (<name>/SKILL.md)
 │   └── new-dashboard-card/ # how to add a card to the manager Dashboard
 ├── public/_redirects       # "/* /index.html 200" so client routes don't 404 on refresh
@@ -38,6 +39,7 @@ so **main must always be deployable**.
     ├── lib/constants.js    # AI_TOOLS, STATUSES (single source for dropdowns)
     ├── lib/departments.js  # useDepartments() hook, loads departments from the DB
     ├── lib/dashboardStats.js # pure functions behind each Dashboard card
+    ├── lib/*.test.js       # Vitest unit tests (dashboard maths, constants vs DB checks)
     ├── context/            # AuthContext (session + profile incl. role)
     ├── components/         # Layout (nav + Footer), ProtectedRoute (+ PublicOnlyRoute,
     │                       #   managerOnly option), AuthCard form helpers, Spinner, StatusBadge,
@@ -85,6 +87,7 @@ Allowed values:
 npm install          # install dependencies
 npm run dev          # local dev server (http://localhost:5173)
 npm run build        # production build into dist/
+npm test             # unit tests (Vitest): dashboard maths, constants match DB checks
 npm run preview      # serve the production build locally
 ```
 
@@ -118,5 +121,7 @@ GitHub CLI is installed at `~/.local/bin/gh` (not on PATH); use that path to ope
    cards and tables are fine.
    Styling: Tailwind utilities plus the shared classes in `src/index.css` (`btn-primary`,
    `btn-secondary`, `input`, `card`); reuse them instead of re-styling buttons and cards.
-8. Before saying a feature is done, run `npm run build` and confirm it succeeds.
+8. Before saying a feature is done, run `npm test` and `npm run build` and confirm both pass.
+   CI runs the same on every PR; don't merge a PR with a red check. Put tests next to the code
+   (`*.test.js`) and add one when you add logic (e.g. a new function in `dashboardStats.js`).
 9. Keep this file up to date when the stack, structure, tables or commands change.

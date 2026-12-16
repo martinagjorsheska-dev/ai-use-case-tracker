@@ -60,6 +60,8 @@ stop and follow the security rules in `CLAUDE.md` (new migration, explain first)
 
 ## 5. Verify
 
+- Add a test for the new function in `src/lib/dashboardStats.test.js` (include a row that
+  must be ignored, e.g. a non-In-use row for an hours card). `npm test` must pass.
 - `npm run build` must succeed.
 - Open `/dashboard` as a manager and check the new card against the Review page
   (filter Review the same way and add the numbers up by hand).
