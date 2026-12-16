@@ -33,10 +33,12 @@ so **main must always be deployable**.
     ├── main.jsx            # app entry, router
     ├── lib/supabase.js     # the single Supabase client
     ├── lib/constants.js    # AI_TOOLS, STATUSES (single source for dropdowns)
+    ├── lib/departments.js  # useDepartments() hook, loads departments from the DB
     ├── context/            # AuthContext (session + profile incl. role)
     ├── components/         # Layout (nav + Footer), ProtectedRoute (+ PublicOnlyRoute,
-    │                       #   managerOnly option), AuthCard form helpers, Spinner
-    └── pages/              # Login, Signup, MyUseCases, NotFound (+ UseCaseForm, Review, Dashboard)
+    │                       #   managerOnly option), AuthCard form helpers, Spinner, StatusBadge
+    └── pages/              # Login, Signup, MyUseCases, UseCaseForm (new + edit), NotFound
+                            #   (+ Review, Dashboard)
 ```
 
 Update this tree when it changes.
