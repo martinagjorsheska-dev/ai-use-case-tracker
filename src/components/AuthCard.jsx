@@ -1,4 +1,4 @@
-import { ChartIcon, CheckCircleIcon, Logo, ShieldIcon } from './Icons'
+import { ChartIcon, CheckCircleIcon, Logo, ShieldIcon, SparklesIcon } from './Icons'
 
 const HIGHLIGHTS = [
   { icon: CheckCircleIcon, text: 'Log every way you use AI at work, in under a minute' },
@@ -52,9 +52,16 @@ export default function AuthCard({ title, subtitle, children }) {
       </aside>
 
       <div className="p-8 sm:p-12">
-        <div className="mb-8 flex items-center gap-2.5 lg:hidden">
-          <Logo />
-          <span className="font-semibold text-slate-900">AI Use-Case Tracker</span>
+        {/* Small screens: the brand panel is hidden, so show the logo and a one-line tagline. */}
+        <div className="mb-8 lg:hidden">
+          <div className="flex items-center gap-2.5">
+            <Logo />
+            <span className="font-semibold text-slate-900">AI Use-Case Tracker</span>
+          </div>
+          <p className="mt-3 flex items-center gap-2 rounded-lg bg-gradient-to-r from-indigo-50 to-violet-50 px-3 py-2 text-sm font-medium text-indigo-800 ring-1 ring-inset ring-indigo-100">
+            <SparklesIcon className="h-4 w-4 shrink-0 text-indigo-500" />
+            See how much time AI saves your team.
+          </p>
         </div>
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{title}</h1>
         {subtitle && <p className="mt-1.5 text-sm text-slate-500">{subtitle}</p>}
