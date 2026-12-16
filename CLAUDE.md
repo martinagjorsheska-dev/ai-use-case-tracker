@@ -20,6 +20,7 @@ so **main must always be deployable**.
 .
 ├── CLAUDE.md
 ├── README.md             # what the app does, live link, demo login, security, setup
+├── docs/screenshots/       # images used in the README
 ├── .env.example            # variable names only, no values
 ├── .github/workflows/
 │   ├── ci.yml              # tests + build on every PR and push to main

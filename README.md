@@ -12,6 +12,30 @@ To try the employee side, sign up with any email; confirmation is off.
 
 Built for the AI Implementers Academy with [Claude Code](https://claude.com/claude-code).
 
+## Screenshots
+
+**Manager dashboard:** hours saved (In use only), use cases per status, and hours by department and by AI tool.
+
+![Manager dashboard](docs/screenshots/dashboard.jpg)
+
+<table>
+  <tr>
+    <td width="62%" valign="top">
+      <b>Review:</b> every use case with its author, filters, and status + comment per card.
+      New ideas are marked <i>Needs review</i>.<br><br>
+      <img src="docs/screenshots/review.jpg" alt="Manager review page">
+    </td>
+    <td width="38%" valign="top">
+      <b>On a phone:</b> the same dashboard, fully responsive.<br><br>
+      <img src="docs/screenshots/dashboard-mobile.jpg" alt="Dashboard on a phone">
+    </td>
+  </tr>
+</table>
+
+**Login:** the demo manager account is shown, with a one-click "Fill in for me".
+
+![Login page](docs/screenshots/login.png)
+
 ## Features
 
 **Employees**
