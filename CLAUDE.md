@@ -37,8 +37,8 @@ so **main must always be deployable**.
     ├── context/            # AuthContext (session + profile incl. role)
     ├── components/         # Layout (nav + Footer), ProtectedRoute (+ PublicOnlyRoute,
     │                       #   managerOnly option), AuthCard form helpers, Spinner, StatusBadge
-    └── pages/              # Login, Signup, MyUseCases, UseCaseForm (new + edit), NotFound
-                            #   (+ Review, Dashboard)
+    └── pages/              # Login (shows DEMO_MANAGER), Signup, MyUseCases,
+                            #   UseCaseForm (new + edit), Review (managers), NotFound (+ Dashboard)
 ```
 
 Update this tree when it changes.
