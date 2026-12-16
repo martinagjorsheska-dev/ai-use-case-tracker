@@ -63,3 +63,14 @@ export function hoursByTool(useCases, tools) {
     }))
     .sort((a, b) => b.value - a.value || tools.indexOf(a.label) - tools.indexOf(b.label))
 }
+
+// Number of use cases per AI-assigned category (all statuses), most common first.
+// Use cases the AI hasn't categorised yet (category null) are not counted here.
+export function categoryUsage(useCases, categories) {
+  return categories
+    .map((category) => ({
+      label: category,
+      value: useCases.filter((u) => u.category === category).length,
+    }))
+    .sort((a, b) => b.value - a.value || categories.indexOf(a.label) - categories.indexOf(b.label))
+}

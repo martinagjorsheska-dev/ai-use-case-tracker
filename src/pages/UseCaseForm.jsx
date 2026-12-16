@@ -29,6 +29,7 @@ export default function UseCaseForm() {
   const [notFound, setNotFound] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [busyLabel, setBusyLabel] = useState('Saving…')
 
   // Editing: load the use case (RLS returns nothing if it isn't yours).
   useEffect(() => {
@@ -88,16 +89,27 @@ export default function UseCaseForm() {
       hours_saved_per_week: hours,
     }
 
+    setBusyLabel('Saving…')
     setBusy(true)
-    const { error } = isEdit
-      ? await supabase.from('use_cases').update(payload).eq('id', id)
-      : await supabase.from('use_cases').insert({ ...payload, user_id: user.id })
-    setBusy(false)
+    const { data, error } = isEdit
+      ? await supabase.from('use_cases').update(payload).eq('id', id).select('id').single()
+      : await supabase.from('use_cases').insert({ ...payload, user_id: user.id }).select('id').single()
 
     if (error) {
+      setBusy(false)
       setError(error.message)
       return
     }
+
+    // Ask the Edge Function to (re)categorise it with AI. The use case is already
+    // saved, so if this fails it just stays "Uncategorised"; a manager can retry
+    // from the Dashboard.
+    setBusyLabel('Categorising with AI…')
+    const { error: aiError } = await supabase.functions.invoke('categorize-use-case', {
+      body: { id: data.id },
+    })
+    if (aiError) console.warn('AI categorisation failed:', aiError.message)
+    setBusy(false)
     navigate('/', { replace: true })
   }
 
@@ -243,7 +255,7 @@ export default function UseCaseForm() {
 
         <div className="flex items-center gap-3 border-t border-slate-100 pt-6">
           <div className="w-44">
-            <SubmitButton busy={busy}>{isEdit ? 'Save changes' : 'Create use case'}</SubmitButton>
+            <SubmitButton busy={busy} busyLabel={busyLabel}>{isEdit ? 'Save changes' : 'Create use case'}</SubmitButton>
           </div>
           <Link to="/" className="btn-secondary">
             Cancel

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { STATUSES } from '../lib/constants'
 import { useDepartments } from '../lib/departments'
-import StatusBadge, { ToolBadge } from '../components/StatusBadge'
+import StatusBadge, { CategoryBadge, ToolBadge } from '../components/StatusBadge'
 import Spinner from '../components/Spinner'
 import { ErrorMessage } from '../components/AuthCard'
 import { Avatar } from '../components/Icons'
@@ -24,7 +24,7 @@ export default function Review() {
     supabase
       .from('use_cases')
       .select(
-        'id, title, problem, ai_tool, hours_saved_per_week, status, manager_comment, created_at, department_id, departments(name), profiles(full_name)'
+        'id, title, problem, ai_tool, category, hours_saved_per_week, status, manager_comment, created_at, department_id, departments(name), profiles(full_name)'
       )
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
@@ -186,6 +186,7 @@ function ReviewCard({ useCase, onSaved }) {
 
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
         <ToolBadge tool={useCase.ai_tool} />
+        <CategoryBadge category={useCase.category} />
         <span className="font-medium tabular-nums text-slate-900">
           {Number(useCase.hours_saved_per_week)} h/week
         </span>

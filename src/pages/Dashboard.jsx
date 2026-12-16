@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { AI_TOOLS, STATUSES } from '../lib/constants'
+import { AI_TOOLS, CATEGORIES, STATUSES } from '../lib/constants'
 import { useDepartments } from '../lib/departments'
 import {
+  categoryUsage,
   countByStatus,
   hoursByDepartment,
   hoursByTool,
@@ -23,17 +24,44 @@ export default function Dashboard() {
   const [useCases, setUseCases] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [categorising, setCategorising] = useState(false)
+  const [categoriseMessage, setCategoriseMessage] = useState('')
 
-  useEffect(() => {
-    supabase
+  function loadUseCases() {
+    return supabase
       .from('use_cases')
-      .select('id, status, ai_tool, hours_saved_per_week, department_id')
+      .select('id, status, ai_tool, category, hours_saved_per_week, department_id')
       .then(({ data, error }) => {
         if (error) setError(error.message)
         else setUseCases(data)
         setLoading(false)
       })
+  }
+
+  useEffect(() => {
+    loadUseCases()
   }, [])
+
+  // Managers only (checked again inside the Edge Function): let AI categorise
+  // every use case that has no category yet, e.g. older ones or failed runs.
+  async function categoriseMissing() {
+    setCategorising(true)
+    setCategoriseMessage('')
+    const { data, error } = await supabase.functions.invoke('categorize-use-case', {
+      body: { missing: true },
+    })
+    setCategorising(false)
+    if (error) {
+      setCategoriseMessage(`AI categorisation failed: ${error.message}`)
+      return
+    }
+    const done = data.updated.length
+    setCategoriseMessage(
+      `✓ Categorised ${done} use case${done === 1 ? '' : 's'}` +
+        (data.failed.length ? `, ${data.failed.length} failed (try again).` : '.')
+    )
+    loadUseCases()
+  }
 
   if (loading || departmentsLoading) return <Spinner />
 
@@ -41,6 +69,7 @@ export default function Dashboard() {
   const countOf = (status) => statusRows.find((r) => r.label === status)?.value ?? 0
   const inUseCount = countOf('In use')
   const toReview = countOf('Idea') + countOf('Testing')
+  const uncategorised = useCases.filter((u) => !u.category).length
 
   return (
     <div>
@@ -99,6 +128,38 @@ export default function Dashboard() {
           <BarList rows={hoursByTool(useCases, AI_TOOLS)} unit="h" />
         </DashboardCard>
       </div>
+
+      <DashboardCard
+        className="mt-4"
+        title="What AI is used for"
+        subtitle="Use cases per category, all statuses. Categories are chosen by Claude when a use case is saved."
+      >
+        <BarList rows={categoryUsage(useCases, CATEGORIES)} />
+        {(uncategorised > 0 || categoriseMessage) && (
+          <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4 text-sm">
+            {uncategorised > 0 && (
+              <>
+                <span className="text-slate-500">
+                  {uncategorised} use case{uncategorised === 1 ? ' has' : 's have'} no category yet.
+                </span>
+                <button
+                  type="button"
+                  onClick={categoriseMissing}
+                  disabled={categorising}
+                  className="btn-secondary px-3 py-1.5 text-sm"
+                >
+                  {categorising ? 'Categorising with AI…' : '✦ Categorise with AI'}
+                </button>
+              </>
+            )}
+            {categoriseMessage && (
+              <span role="status" className="text-slate-600">
+                {categoriseMessage}
+              </span>
+            )}
+          </div>
+        )}
+      </DashboardCard>
     </div>
   )
 }

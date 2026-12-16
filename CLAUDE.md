@@ -33,7 +33,10 @@ so **main must always be deployable**.
 │   ├── migrations/         # all SQL, numbered and run in order
 │   │   ├── 0001_schema.sql     # tables, checks, updated_at trigger, departments
 │   │   ├── 0002_security.sql   # is_manager(), sign-up + review-field triggers, RLS, grants
-│   │   └── 0003_keepalive.sql  # keepalive() ping for anon (returns 'ok', reads nothing)
+│   │   ├── 0003_keepalive.sql  # keepalive() ping for anon (returns 'ok', reads nothing)
+│   │   └── 0004_category.sql   # use_cases.category (set by AI only) + updated trigger
+│   ├── functions/
+│   │   └── categorize-use-case/index.ts  # Edge Function: Claude picks the category
 │   ├── tests/
 │   │   └── security_checks.sql # run in SQL editor: every row must show passed = true
 │   └── seed.sql            # 6 sample employees (no password) + 12 use cases, re-runnable
@@ -65,11 +68,13 @@ Table and column names are fixed by the spec. Do not rename them; adding columns
 - `use_cases` (id uuid pk, user_id uuid → profiles, title text not null, problem text not null,
   ai_tool text, department_id uuid → departments, hours_saved_per_week numeric >= 0,
   status text default `Idea`, manager_comment text, created_at timestamptz default now(),
-  updated_at timestamptz updated on every change)
+  updated_at timestamptz updated on every change,
+  category text, added in 0004: set only by the Edge Function, null = not categorised yet)
 
 Allowed values:
 - `ai_tool`: ChatGPT, Claude, Copilot, Gemini, Other
 - `status`: Idea, Testing, In use, Rejected
+- `category`: Writing, Analysis, Customer support, Coding, Research, Automation, Other
 
 ## Security rules (enforced in the database, never only in the UI)
 
@@ -82,6 +87,9 @@ Allowed values:
   (profile is created by a trigger on `auth.users`; role is never taken from client input)
 - All logged-in users can read `departments`
 - Manager role is set by hand in the Supabase dashboard only
+- `category` is set only by the `categorize-use-case` Edge Function (service-role key, server
+  side). The review-field trigger blocks every logged-in user, managers included, from setting it
+- `ANTHROPIC_API_KEY` is a Supabase Edge Function secret only; never in the repo, frontend or Netlify
 - Frontend uses only the anon/publishable key. The `service_role` key never goes into
   frontend code, the repo, or Netlify
 
@@ -97,6 +105,10 @@ npm run preview      # serve the production build locally
 
 Env vars (in `.env` locally, in Netlify site settings for production):
 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
+
+Edge Function (AI categorisation; Supabase CLI via npx, no Docker needed):
+`npx supabase functions deploy categorize-use-case --use-api --project-ref wajhesjzlgzdmekxkhie`.
+Its secret `ANTHROPIC_API_KEY` is set in Supabase → Edge Functions → Secrets.
 
 Sample data: after the migrations, run `supabase/seed.sql` the same way (safe to re-run;
 the file ends with the command to remove it).

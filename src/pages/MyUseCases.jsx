@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
-import StatusBadge, { ToolBadge } from '../components/StatusBadge'
+import StatusBadge, { CategoryBadge, ToolBadge } from '../components/StatusBadge'
 import { totalInUseHours } from '../lib/dashboardStats'
 import { ChatIcon, LightbulbIcon, PencilIcon, PlusIcon, TrashIcon } from '../components/Icons'
 import Spinner from '../components/Spinner'
@@ -19,7 +19,7 @@ export default function MyUseCases() {
     // otherwise return everything to a manager).
     supabase
       .from('use_cases')
-      .select('id, title, ai_tool, hours_saved_per_week, status, manager_comment, departments(name)')
+      .select('id, title, ai_tool, category, hours_saved_per_week, status, manager_comment, departments(name)')
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
@@ -121,7 +121,10 @@ export default function MyUseCases() {
                     )}
                   </td>
                   <td className="px-5 py-4">
-                    <ToolBadge tool={u.ai_tool} />
+                    <div className="flex flex-col items-start gap-1.5">
+                      <ToolBadge tool={u.ai_tool} />
+                      <CategoryBadge category={u.category} />
+                    </div>
                   </td>
                   <td className="px-5 py-4 text-right font-medium tabular-nums text-slate-900">
                     {Number(u.hours_saved_per_week)} h

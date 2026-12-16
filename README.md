@@ -53,6 +53,16 @@ Built for the AI Implementers Academy with [Claude Code](https://claude.com/clau
   - hours per week by department
   - most used AI tools
   - hours per week by AI tool
+  - what AI is used for (use cases per category)
+
+**AI auto-categorisation (the spec's stretch goal)**
+- When a use case is saved, a Supabase Edge Function (`categorize-use-case`) asks Claude
+  to pick one category: Writing, Analysis, Customer support, Coding, Research, Automation
+  or Other. Structured output limits the answer to exactly those values.
+- The category shows as a ✦ chip on *My use cases* and *Review*, and in a Dashboard card.
+- If the AI call fails, the use case is still saved ("Uncategorised"); managers can run
+  the AI on everything uncategorised from the Dashboard.
+- The Anthropic API key is a Supabase secret: it never reaches the browser, the repo or Netlify.
 
 ## Security: enforced in the database
 
@@ -67,8 +77,9 @@ All rules live in Postgres (Supabase), not in the UI. Hiding a button is not sec
 | Nobody can choose or change their own role | Profile created by a trigger on `auth.users` with role `employee`; `role` is not updatable by users |
 | Logged-out visitors can't read anything | All privileges revoked from `anon` |
 | Only the publishable key is in the frontend | No `service_role` key in the code, the repo or Netlify |
+| Only the AI sets a use case's `category` | The same trigger blocks every logged-in user (employees *and* managers) from setting it (`0004_category.sql`); the Edge Function checks the caller's access with their own login, then writes with the service-role key, which exists only on Supabase's servers |
 
-`supabase/tests/security_checks.sql` tests every rule; all 19 checks pass. It covers
+`supabase/tests/security_checks.sql` tests every rule; all 24 checks pass. It covers
 "an employee can't read another employee's use case" and "an employee can't change their
 own status".
 
@@ -131,12 +142,12 @@ the same trigger. Nobody can log in as them, and the whole seed can be removed w
 ### What I'd build next
 - A `status_history` table, so managers and employees can see who changed what and when
 - An email to the employee when their use case is reviewed
-- AI auto-categorisation with a Supabase Edge Function (the spec's stretch goal)
 - Pagination and server-side filters once there are hundreds of use cases
 
 ## Stack
 
-Vite + React + react-router · Tailwind CSS · Supabase (Postgres, Auth, RLS) · Netlify.
+Vite + React + react-router · Tailwind CSS · Supabase (Postgres, Auth, RLS, Edge Functions) ·
+Claude API (Anthropic SDK) · Netlify.
 Everything runs on free tiers.
 
 ## Run it locally
@@ -153,8 +164,17 @@ Database: paste these into the Supabase SQL editor, in order:
 2. `supabase/migrations/0002_security.sql`: triggers, RLS, grants
 3. `supabase/migrations/0003_keepalive.sql`: a `keepalive()` ping used by the scheduled
    GitHub Action that stops the free project from pausing
-4. `supabase/seed.sql`: optional sample data (12 use cases, 5 departments)
-5. `supabase/tests/security_checks.sql`: every row should show `passed = true`
+4. `supabase/migrations/0004_category.sql`: the AI `category` column and its protection
+5. `supabase/seed.sql`: optional sample data (12 use cases, 5 departments)
+6. `supabase/tests/security_checks.sql`: every row should show `passed = true`
+
+AI categorisation (optional): add `ANTHROPIC_API_KEY` under Supabase → Edge Functions →
+Secrets, then deploy the function:
+
+```bash
+npx supabase login
+npx supabase functions deploy categorize-use-case --use-api --project-ref <your-project-ref>
+```
 
 Make a user a manager in the Supabase table editor: set `profiles.role` to `manager`.
 
