@@ -1,5 +1,7 @@
 # AI Use-Case Tracker
 
+[![CI](https://github.com/martinagjorsheska-dev/ai-use-case-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/martinagjorsheska-dev/ai-use-case-tracker/actions/workflows/ci.yml)
+
 Employees log how they use AI at work; a manager reviews each idea and sees how many
 hours per week AI saves the company, by tool and by department.
 
@@ -57,6 +59,7 @@ Everything runs on free tiers.
 cp .env.example .env    # fill in VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
 npm install
 npm run dev             # http://localhost:5173
+npm test                # unit tests (Vitest)
 ```
 
 Database: paste these into the Supabase SQL editor, in order:
@@ -68,6 +71,10 @@ Database: paste these into the Supabase SQL editor, in order:
 Make a user a manager in the Supabase table editor: set `profiles.role` to `manager`.
 
 ## How it was built
+
+- **CI**: every pull request runs the tests and a production build in GitHub Actions
+  (`.github/workflows/ci.yml`). The tests check the dashboard maths (hours count only when
+  *In use*) and that the dropdown lists match the database CHECK constraints.
 
 - [`CLAUDE.md`](CLAUDE.md) was written before the first feature. It holds the stack, structure,
   tables, commands and the rules Claude Code follows. It was kept up to date as the
