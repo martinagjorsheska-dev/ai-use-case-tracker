@@ -1,0 +1,101 @@
+# AI Use-Case Tracker
+
+Web app where employees log how they use AI at work and a manager reviews them.
+The dashboard shows hours per week saved by AI, by tool and by department.
+
+Course project for the AI Implementers Academy. Graded pass/fail on the live Netlify URL,
+so **main must always be deployable**.
+
+## Stack
+
+- Vite + React (JavaScript, no TypeScript) + react-router-dom
+- Tailwind CSS for styling
+- Supabase (Postgres, Auth with email + password, Row Level Security) via `@supabase/supabase-js`
+- Hosting: Netlify, auto-deploys from `main` on GitHub
+- Everything on free tiers
+
+## Folder structure
+
+```
+.
+├── CLAUDE.md
+├── .env.example            # variable names only, no values
+├── .claude/skills/         # custom Claude Code skills (<name>/SKILL.md)
+├── public/_redirects       # "/* /index.html 200" so client routes don't 404 on refresh
+├── supabase/
+│   ├── migrations/         # all SQL: schema, triggers, RLS policies, numbered and in order
+│   └── seed.sql            # departments + sample use cases
+└── src/
+    ├── main.jsx            # app entry, router
+    ├── lib/supabase.js     # the single Supabase client
+    ├── lib/constants.js    # AI_TOOLS, STATUSES (single source for dropdowns)
+    ├── context/            # AuthContext (session + profile incl. role)
+    ├── components/         # shared UI (Layout, Footer, ProtectedRoute, ...)
+    └── pages/              # Login, Signup, MyUseCases, UseCaseForm, Review, Dashboard
+```
+
+Update this tree when it changes.
+
+## Database (Supabase)
+
+Table and column names are fixed by the spec. Do not rename them; adding columns is allowed.
+
+- `departments` (id uuid pk, name text)
+- `profiles` (id uuid pk → auth.users, full_name text, department_id uuid → departments,
+  role text `employee` | `manager` default `employee`, created_at timestamptz default now())
+- `use_cases` (id uuid pk, user_id uuid → profiles, title text not null, problem text not null,
+  ai_tool text, department_id uuid → departments, hours_saved_per_week numeric >= 0,
+  status text default `Idea`, manager_comment text, created_at timestamptz default now(),
+  updated_at timestamptz updated on every change)
+
+Allowed values:
+- `ai_tool`: ChatGPT, Claude, Copilot, Gemini, Other
+- `status`: Idea, Testing, In use, Rejected
+
+## Security rules (enforced in the database, never only in the UI)
+
+- RLS enabled on every table
+- Employees: select/insert/update/delete only their own `use_cases`
+- Employees cannot change `status` or `manager_comment`, even on their own rows
+  (RLS is per row, so this is enforced with a trigger / database function)
+- Managers: select all `use_cases`; may update `status` and `manager_comment`
+- Users cannot change their own `role`; new profiles always get `employee`
+  (profile is created by a trigger on `auth.users`; role is never taken from client input)
+- All logged-in users can read `departments`
+- Manager role is set by hand in the Supabase dashboard only
+- Frontend uses only the anon/publishable key. The `service_role` key never goes into
+  frontend code, the repo, or Netlify
+
+## Commands
+
+```bash
+npm install          # install dependencies
+npm run dev          # local dev server (http://localhost:5173)
+npm run build        # production build into dist/
+npm run preview      # serve the production build locally
+```
+
+Env vars (in `.env` locally, in Netlify site settings for production):
+`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
+
+Migrations are run by pasting the SQL from `supabase/migrations/` into the Supabase SQL editor,
+in filename order.
+
+## Rules for Claude Code
+
+1. **Git workflow**: never commit directly to `main`. Each feature gets its own branch
+   (`feature/auth`, `feature/use-case-form`, `feature/manager-review`, `feature/dashboard`, ...)
+   and is merged through a pull request on GitHub. Commit often with messages that say what changed.
+2. **Never commit secrets**. `.env` stays ignored; only `.env.example` (names, no values) is committed.
+3. **Every database change goes in a new migration file** in `supabase/migrations/`
+   (`NNNN_short_description.sql`). Never edit a migration that has already been run; add a new one.
+4. **Security lives in the database**. When adding a feature that reads or writes data,
+   check the RLS policies and triggers cover it. Hiding a button is not security.
+5. **Explain before writing security SQL**: for RLS policies and the status/comment-protection
+   trigger, explain the options and the plan first, then write it after the user agrees.
+6. Use the shared Supabase client from `src/lib/supabase.js` and the lists in
+   `src/lib/constants.js`; don't duplicate tool/status lists. Departments are loaded from the DB.
+7. Keep it simple: plain React state and hooks, no extra state libraries. Charts are optional;
+   cards and tables are fine.
+8. Before saying a feature is done, run `npm run build` and confirm it succeeds.
+9. Keep this file up to date when the stack, structure, tables or commands change.
