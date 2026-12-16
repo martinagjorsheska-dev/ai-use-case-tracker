@@ -41,8 +41,14 @@ Use the components in `src/components/DashboardCard.jsx`:
 </DashboardCard>
 ```
 
-- One number: `<BigNumber value={...} unit="h/week" />`.
+- One number: `<BigNumber value={...} unit="h/week" />` inside a card, or a headline
+  `<StatTile label value unit hint icon accent />` in the row of tiles at the top
+  (icons come from `src/components/Icons.jsx`).
 - A breakdown: `<BarList rows={...} unit="h" />` (leave `unit` off for counts).
+  One series, so one hue (the indigo gradient); never colour bars by rank.
+- Part of a whole with a few fixed categories: `<SegmentedBar rows={[{ label, value, color }]} />`.
+  Colours must stay fixed per category (like `STATUS_COLORS` in `StatusBadge.jsx`) and the set
+  must pass the dataviz palette validator; the legend always shows label + count.
 - If the select in `Dashboard.jsx` doesn't include a column you need, add it there.
 
 ## 4. Check the data is allowed

@@ -6,10 +6,10 @@ import { useDepartments } from '../lib/departments'
 import { useAuth } from '../context/AuthContext'
 import StatusBadge from '../components/StatusBadge'
 import Spinner from '../components/Spinner'
+import { ArrowLeftIcon, ChatIcon } from '../components/Icons'
 import { ErrorMessage, SubmitButton } from '../components/AuthCard'
 
-const inputClass =
-  'mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500'
+const inputClass = 'input mt-1.5'
 
 const EMPTY = { title: '', problem: '', ai_tool: '', department_id: '', hours_saved_per_week: '' }
 
@@ -117,22 +117,34 @@ export default function UseCaseForm() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <Link to="/" className="text-sm font-medium text-indigo-600 hover:text-indigo-800">
-        ← Back to my use cases
+      <Link
+        to="/"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition hover:text-indigo-700"
+      >
+        <ArrowLeftIcon className="h-4 w-4" />
+        Back to my use cases
       </Link>
-      <h1 className="mt-3 text-2xl font-semibold text-slate-900">
+      <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-900">
         {isEdit ? 'Edit use case' : 'New use case'}
       </h1>
+      <p className="mt-1.5 text-slate-500">
+        {isEdit
+          ? 'Update the details. Status and comment are set by your manager.'
+          : 'Describe one way you use AI and roughly how much time it saves.'}
+      </p>
 
       {review && (
-        <div className="mt-4 rounded-md border border-slate-200 bg-white p-4 text-sm">
+        <div className="card mt-6 p-5 text-sm">
           <p className="flex items-center gap-2 text-slate-600">
-            Status: <StatusBadge status={review.status} />
-            <span className="text-xs text-slate-400">(set by a manager)</span>
+            Status <StatusBadge status={review.status} />
+            <span className="text-xs text-slate-400">set by a manager</span>
           </p>
           {review.manager_comment && (
-            <p className="mt-2 text-slate-700">
-              <span className="font-semibold">Manager comment:</span> {review.manager_comment}
+            <p className="mt-3 flex items-start gap-2 rounded-lg bg-indigo-50/70 px-3 py-2 text-indigo-900 ring-1 ring-inset ring-indigo-100">
+              <ChatIcon className="mt-0.5 h-4 w-4 shrink-0 text-indigo-500" />
+              <span>
+                <span className="font-semibold">Manager comment:</span> {review.manager_comment}
+              </span>
             </p>
           )}
         </div>
@@ -140,23 +152,31 @@ export default function UseCaseForm() {
 
       <form
         onSubmit={handleSubmit}
-        className="mt-6 space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+        className="card mt-6 space-y-6 p-6 sm:p-8"
       >
         <div>
           <label htmlFor="title" className="block text-sm font-medium text-slate-700">
-            Title <span className="text-rose-600">*</span>
+            Title <span className="text-red-500">*</span>
           </label>
-          <input id="title" required className={inputClass} value={form.title} onChange={update('title')} />
+          <input
+            id="title"
+            required
+            placeholder="e.g. Summarising meeting notes"
+            className={inputClass}
+            value={form.title}
+            onChange={update('title')}
+          />
         </div>
 
         <div>
           <label htmlFor="problem" className="block text-sm font-medium text-slate-700">
-            Problem it solves <span className="text-rose-600">*</span>
+            Problem it solves <span className="text-red-500">*</span>
           </label>
           <textarea
             id="problem"
             required
             rows={4}
+            placeholder="What took time before, and how does AI help?"
             className={inputClass}
             value={form.problem}
             onChange={update('problem')}
@@ -166,7 +186,7 @@ export default function UseCaseForm() {
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="ai_tool" className="block text-sm font-medium text-slate-700">
-              AI tool used <span className="text-rose-600">*</span>
+              AI tool used <span className="text-red-500">*</span>
             </label>
             <select id="ai_tool" required className={inputClass} value={form.ai_tool} onChange={update('ai_tool')}>
               <option value="" disabled>
@@ -182,7 +202,7 @@ export default function UseCaseForm() {
 
           <div>
             <label htmlFor="department_id" className="block text-sm font-medium text-slate-700">
-              Department <span className="text-rose-600">*</span>
+              Department <span className="text-red-500">*</span>
             </label>
             <select
               id="department_id"
@@ -205,7 +225,7 @@ export default function UseCaseForm() {
 
         <div className="sm:w-1/2">
           <label htmlFor="hours" className="block text-sm font-medium text-slate-700">
-            Hours saved per week <span className="text-rose-600">*</span>
+            Hours saved per week <span className="text-red-500">*</span>
           </label>
           <input
             id="hours"
@@ -221,11 +241,11 @@ export default function UseCaseForm() {
 
         <ErrorMessage>{error || deptError}</ErrorMessage>
 
-        <div className="flex items-center gap-3">
-          <div className="w-40">
+        <div className="flex items-center gap-3 border-t border-slate-100 pt-6">
+          <div className="w-44">
             <SubmitButton busy={busy}>{isEdit ? 'Save changes' : 'Create use case'}</SubmitButton>
           </div>
-          <Link to="/" className="text-sm font-medium text-slate-600 hover:text-slate-900">
+          <Link to="/" className="btn-secondary">
             Cancel
           </Link>
         </div>

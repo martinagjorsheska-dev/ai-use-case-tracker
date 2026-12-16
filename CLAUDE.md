@@ -41,7 +41,8 @@ so **main must always be deployable**.
     ├── context/            # AuthContext (session + profile incl. role)
     ├── components/         # Layout (nav + Footer), ProtectedRoute (+ PublicOnlyRoute,
     │                       #   managerOnly option), AuthCard form helpers, Spinner, StatusBadge,
-    │                       #   DashboardCard (+ BigNumber, BarList)
+    │                       #   DashboardCard (+ BigNumber, StatTile, BarList, SegmentedBar),
+    │                       #   Icons (icons, Logo, Avatar); StatusBadge (+ STATUS_COLORS, ToolBadge)
     └── pages/              # Login (shows DEMO_MANAGER), Signup, MyUseCases,
                             #   UseCaseForm (new + edit), Review + Dashboard (managers), NotFound
 ```
@@ -115,5 +116,7 @@ GitHub CLI is installed at `~/.local/bin/gh` (not on PATH); use that path to ope
    `src/lib/constants.js`; don't duplicate tool/status lists. Departments are loaded from the DB.
 7. Keep it simple: plain React state and hooks, no extra state libraries. Charts are optional;
    cards and tables are fine.
+   Styling: Tailwind utilities plus the shared classes in `src/index.css` (`btn-primary`,
+   `btn-secondary`, `input`, `card`); reuse them instead of re-styling buttons and cards.
 8. Before saying a feature is done, run `npm run build` and confirm it succeeds.
 9. Keep this file up to date when the stack, structure, tables or commands change.

@@ -36,7 +36,7 @@ export default function Signup() {
   }
 
   return (
-    <AuthCard title="Create an account" subtitle="New accounts start as employees.">
+    <AuthCard title="Create your account" subtitle="Start logging how you use AI. New accounts start as employees.">
       <form onSubmit={handleSubmit} className="space-y-4">
         <Field
           label="Full name"
@@ -73,7 +73,7 @@ export default function Signup() {
 
       <p className="mt-6 text-center text-sm text-slate-600">
         Already have an account?{' '}
-        <Link to="/login" className="font-medium text-indigo-600 hover:text-indigo-800">
+        <Link to="/login" className="font-semibold text-indigo-600 hover:text-indigo-800">
           Log in
         </Link>
       </p>
