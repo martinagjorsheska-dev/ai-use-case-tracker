@@ -29,7 +29,7 @@ so **main must always be deployable**.
 │   │   └── 0002_security.sql   # is_manager(), sign-up + review-field triggers, RLS, grants
 │   ├── tests/
 │   │   └── security_checks.sql # run in SQL editor: every row must show passed = true
-│   └── seed.sql            # sample use cases
+│   └── seed.sql            # 6 sample employees (no password) + 12 use cases, re-runnable
 └── src/
     ├── main.jsx            # app entry, router
     ├── lib/supabase.js     # the single Supabase client
@@ -87,6 +87,9 @@ npm run preview      # serve the production build locally
 
 Env vars (in `.env` locally, in Netlify site settings for production):
 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
+
+Sample data: after the migrations, run `supabase/seed.sql` the same way (safe to re-run;
+the file ends with the command to remove it).
 
 Migrations are run by pasting the SQL from `supabase/migrations/` into the Supabase SQL editor,
 in filename order. After any security change, run `supabase/tests/security_checks.sql` the same
