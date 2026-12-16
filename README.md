@@ -44,7 +44,7 @@ All rules live in Postgres (Supabase), not in the UI. Hiding a button is not sec
 | Logged-out visitors can't read anything | All privileges revoked from `anon` |
 | Only the publishable key is in the frontend | No `service_role` key in the code, the repo or Netlify |
 
-`supabase/tests/security_checks.sql` tests every rule; all 17 checks pass. It covers
+`supabase/tests/security_checks.sql` tests every rule; all 19 checks pass. It covers
 "an employee can't read another employee's use case" and "an employee can't change their
 own status".
 
@@ -127,8 +127,10 @@ npm test                # unit tests (Vitest)
 Database: paste these into the Supabase SQL editor, in order:
 1. `supabase/migrations/0001_schema.sql`: tables, checks, departments
 2. `supabase/migrations/0002_security.sql`: triggers, RLS, grants
-3. `supabase/seed.sql`: optional sample data (12 use cases, 5 departments)
-4. `supabase/tests/security_checks.sql`: every row should show `passed = true`
+3. `supabase/migrations/0003_keepalive.sql`: a `keepalive()` ping used by the scheduled
+   GitHub Action that stops the free project from pausing
+4. `supabase/seed.sql`: optional sample data (12 use cases, 5 departments)
+5. `supabase/tests/security_checks.sql`: every row should show `passed = true`
 
 Make a user a manager in the Supabase table editor: set `profiles.role` to `manager`.
 

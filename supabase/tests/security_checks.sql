@@ -1,6 +1,6 @@
 -- security_checks.sql
 -- Tests every security rule by pretending to be different users inside the database.
--- Run it in the Supabase SQL Editor AFTER both migrations. It creates three throwaway
+-- Run it in the Supabase SQL Editor AFTER all migrations. It creates three throwaway
 -- accounts (employee A, employee B, manager M), runs the checks, then deletes them again.
 -- The result is a table: every row should say passed = true.
 
@@ -240,6 +240,29 @@ begin
   end;
   insert into security_test_results values
     (17, 'Employee can delete own use case', r = '1 row(s) deleted', r);
+
+  -- 18. keep-alive ping works for logged-out visitors but exposes nothing
+  begin
+    perform set_config('request.jwt.claims', '', true);
+    set local role anon;
+    select public.keepalive() into r;
+    reset role;
+  exception when others then r := 'error: ' || sqlerrm;
+  end;
+  insert into security_test_results values
+    (18, 'Keep-alive ping works when logged out and returns only ''ok''', r = 'ok', r);
+
+  -- 19. ... and anon still can't read profiles
+  begin
+    perform set_config('request.jwt.claims', '', true);
+    set local role anon;
+    select count(*) into n from public.profiles;
+    reset role;
+    r := n || ' row(s) visible';
+  exception when others then r := 'blocked: ' || sqlerrm;
+  end;
+  insert into security_test_results values
+    (19, 'Not-logged-in visitor cannot read profiles', r like 'blocked%' or r = '0 row(s) visible', r);
 
   -- ---------- cleanup ----------
   perform set_config('request.jwt.claims', '', true);
