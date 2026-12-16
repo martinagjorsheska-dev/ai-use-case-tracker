@@ -48,6 +48,68 @@ All rules live in Postgres (Supabase), not in the UI. Hiding a button is not sec
 "an employee can't read another employee's use case" and "an employee can't change their
 own status".
 
+## Design decisions
+
+The choices that weren't dictated by the spec, and why.
+
+**1. A trigger protects `status` and `manager_comment`.**
+RLS decides *which rows* someone can change, not *which columns*. I considered three options:
+- *Column privileges:* employees and managers share the same Postgres role (`authenticated`),
+  so a column grant can't treat them differently.
+- *Database functions for every change* (`approve_use_case()` and so on): safe, but every
+  form would go through custom functions instead of a normal update.
+- *A `BEFORE INSERT/UPDATE` trigger*, which is what I chose. The app keeps using plain
+  `update()` calls, and the trigger rejects an employee changing status or comment. It also
+  forces new use cases to *Idea*, stops anyone moving a use case to another author, and
+  limits managers to status and comment on other people's rows.
+
+**2. The role can never come from the browser.**
+Profiles are created by a trigger on `auth.users`, which always writes `employee` and
+ignores any `role` sent at sign-up. This is tested by signing up with
+`{"role":"manager"}`. Logged-in users may update only `full_name` and `department_id`, so
+`role` has no grant to change. Managers are promoted by hand in the Supabase dashboard.
+
+**3. `is_manager()` is `SECURITY DEFINER`.**
+The profiles policy needs to know whether you're a manager, which means reading profiles.
+Without `SECURITY DEFINER` that check would trigger the same policy again and loop forever.
+The function is locked down: it has an empty `search_path` and only logged-in users may
+run it.
+
+**4. Managers can't delete use cases.**
+A use case is the employee's record of their work. Managers mark bad ideas *Rejected*
+instead, which keeps the history and keeps the dashboard honest. Only the author can delete.
+
+**5. Hours count only when a use case is *In use*.**
+Ideas and tests are estimates. Counting them would inflate the headline number with time
+that isn't saved yet. The dashboard labels every hours card "In use only" so nobody
+misreads it.
+
+**6. Sign-up asks for a name, not a department.**
+Logged-out visitors can't read any table, departments included, so a department dropdown
+on the sign-up page would be empty. Each *use case* has its own department, and the
+dashboard groups by that. This also works when someone logs a use case for another team.
+
+**7. Departments live in the database; tools and statuses are constants.**
+Departments differ per company and can change without a deploy. Tools and statuses are
+fixed by the spec and enforced by `CHECK` constraints, so they are kept in one file
+(`src/lib/constants.js`) that mirrors the database.
+
+**8. Filtering on the Review page happens in the browser.**
+At this size, one query plus instant client-side filters is simpler and faster for the
+manager. With thousands of rows I would move the filters into the query (`.eq()`) and add
+pagination.
+
+**9. Sample employees have no password.**
+The seed creates authors through `auth.users`, so they get real `employee` profiles from
+the same trigger. Nobody can log in as them, and the whole seed can be removed with one
+`delete`.
+
+### What I'd build next
+- A `status_history` table, so managers and employees can see who changed what and when
+- An email to the employee when their use case is reviewed
+- AI auto-categorisation with a Supabase Edge Function (the spec's stretch goal)
+- Pagination and server-side filters once there are hundreds of use cases
+
 ## Stack
 
 Vite + React + react-router · Tailwind CSS · Supabase (Postgres, Auth, RLS) · Netlify.
