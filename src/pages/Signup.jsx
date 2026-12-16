@@ -1,7 +1,11 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import AuthCard, { ErrorMessage, Field, SubmitButton } from '../components/AuthCard'
+import AuthCard, { ErrorMessage, Field, PasswordField, SubmitButton } from '../components/AuthCard'
+import { CheckCircleIcon } from '../components/Icons'
+
+// Supabase's default minimum password length.
+const MIN_PASSWORD = 6
 
 export default function Signup() {
   const navigate = useNavigate()
@@ -10,6 +14,7 @@ export default function Signup() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const longEnough = password.length >= MIN_PASSWORD
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -56,17 +61,32 @@ export default function Signup() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
-        <Field
+        <PasswordField
           label="Password"
           id="password"
-          type="password"
           autoComplete="new-password"
-          minLength={6}
+          minLength={MIN_PASSWORD}
           required
+          aria-describedby="password-hint"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          hint={
+            <p
+              id="password-hint"
+              className={`mt-1.5 flex items-center gap-1.5 text-xs transition-colors ${
+                longEnough ? 'text-emerald-700' : 'text-slate-500'
+              }`}
+            >
+              {longEnough ? (
+                <CheckCircleIcon className="h-4 w-4" />
+              ) : (
+                <span className="inline-block h-4 w-4 rounded-full border-2 border-slate-300" />
+              )}
+              At least {MIN_PASSWORD} characters
+              {!longEnough && password.length > 0 && ` (${MIN_PASSWORD - password.length} more)`}
+            </p>
+          }
         />
-        <p className="-mt-2 text-xs text-slate-500">At least 6 characters.</p>
         <ErrorMessage>{error}</ErrorMessage>
         <SubmitButton busy={busy}>Sign up</SubmitButton>
       </form>

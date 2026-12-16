@@ -1,4 +1,5 @@
-import { ChartIcon, CheckCircleIcon, Logo, ShieldIcon, SparklesIcon } from './Icons'
+import { useState } from 'react'
+import { ChartIcon, CheckCircleIcon, EyeIcon, EyeOffIcon, Logo, ShieldIcon, SparklesIcon } from './Icons'
 
 const HIGHLIGHTS = [
   { icon: CheckCircleIcon, text: 'Log every way you use AI at work, in under a minute' },
@@ -78,6 +79,33 @@ export function Field({ label, id, ...inputProps }) {
         {label}
       </label>
       <input id={id} className="input mt-1.5" {...inputProps} />
+    </div>
+  )
+}
+
+// Password input with a show/hide button. Optional `hint` renders below it
+// (e.g. the live length check on sign-up).
+export function PasswordField({ label, id, hint, ...inputProps }) {
+  const [visible, setVisible] = useState(false)
+  return (
+    <div>
+      <label htmlFor={id} className="block text-sm font-medium text-slate-700">
+        {label}
+      </label>
+      <div className="relative mt-1.5">
+        <input id={id} type={visible ? 'text' : 'password'} className="input pr-11" {...inputProps} />
+        <button
+          type="button"
+          onClick={() => setVisible((v) => !v)}
+          aria-label={visible ? 'Hide password' : 'Show password'}
+          aria-pressed={visible}
+          aria-controls={id}
+          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-slate-400 transition hover:text-slate-700 focus-visible:text-indigo-600 focus-visible:outline-none"
+        >
+          {visible ? <EyeOffIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
+        </button>
+      </div>
+      {hint}
     </div>
   )
 }
