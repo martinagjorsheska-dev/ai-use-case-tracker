@@ -34,8 +34,9 @@ so **main must always be deployable**.
     ├── lib/supabase.js     # the single Supabase client
     ├── lib/constants.js    # AI_TOOLS, STATUSES (single source for dropdowns)
     ├── context/            # AuthContext (session + profile incl. role)
-    ├── components/         # shared UI (Layout, Footer, ProtectedRoute, ...)
-    └── pages/              # Login, Signup, MyUseCases, UseCaseForm, Review, Dashboard
+    ├── components/         # Layout (nav + Footer), ProtectedRoute (+ PublicOnlyRoute,
+    │                       #   managerOnly option), AuthCard form helpers, Spinner
+    └── pages/              # Login, Signup, MyUseCases, NotFound (+ UseCaseForm, Review, Dashboard)
 ```
 
 Update this tree when it changes.
