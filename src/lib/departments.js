@@ -5,6 +5,7 @@ import { supabase } from './supabase'
 export function useDepartments() {
   const [departments, setDepartments] = useState([])
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     supabase
@@ -14,8 +15,9 @@ export function useDepartments() {
       .then(({ data, error }) => {
         if (error) setError(error.message)
         else setDepartments(data)
+        setLoading(false)
       })
   }, [])
 
-  return { departments, error }
+  return { departments, error, loading }
 }

@@ -21,6 +21,7 @@ so **main must always be deployable**.
 ├── CLAUDE.md
 ├── .env.example            # variable names only, no values
 ├── .claude/skills/         # custom Claude Code skills (<name>/SKILL.md)
+│   └── new-dashboard-card/ # how to add a card to the manager Dashboard
 ├── public/_redirects       # "/* /index.html 200" so client routes don't 404 on refresh
 ├── supabase/
 │   ├── migrations/         # all SQL, numbered and run in order
@@ -34,11 +35,13 @@ so **main must always be deployable**.
     ├── lib/supabase.js     # the single Supabase client
     ├── lib/constants.js    # AI_TOOLS, STATUSES (single source for dropdowns)
     ├── lib/departments.js  # useDepartments() hook, loads departments from the DB
+    ├── lib/dashboardStats.js # pure functions behind each Dashboard card
     ├── context/            # AuthContext (session + profile incl. role)
     ├── components/         # Layout (nav + Footer), ProtectedRoute (+ PublicOnlyRoute,
-    │                       #   managerOnly option), AuthCard form helpers, Spinner, StatusBadge
+    │                       #   managerOnly option), AuthCard form helpers, Spinner, StatusBadge,
+    │                       #   DashboardCard (+ BigNumber, BarList)
     └── pages/              # Login (shows DEMO_MANAGER), Signup, MyUseCases,
-                            #   UseCaseForm (new + edit), Review (managers), NotFound (+ Dashboard)
+                            #   UseCaseForm (new + edit), Review + Dashboard (managers), NotFound
 ```
 
 Update this tree when it changes.

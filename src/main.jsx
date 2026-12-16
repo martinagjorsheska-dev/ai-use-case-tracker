@@ -10,6 +10,7 @@ import Signup from './pages/Signup'
 import MyUseCases from './pages/MyUseCases'
 import UseCaseForm from './pages/UseCaseForm'
 import Review from './pages/Review'
+import Dashboard from './pages/Dashboard'
 import NotFound from './pages/NotFound'
 
 createRoot(document.getElementById('root')).render(
@@ -29,6 +30,7 @@ createRoot(document.getElementById('root')).render(
             </Route>
             <Route element={<ProtectedRoute managerOnly />}>
               <Route path="/review" element={<Review />} />
+              <Route path="/dashboard" element={<Dashboard />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Route>
