@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { DEMO_MANAGER } from '../lib/constants'
-import AuthCard, { ErrorMessage, Field, SubmitButton } from '../components/AuthCard'
+import AuthCard, { ErrorMessage, Field, PasswordField, SubmitButton } from '../components/AuthCard'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -37,10 +37,9 @@ export default function Login() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
-        <Field
+        <PasswordField
           label="Password"
           id="password"
-          type="password"
           autoComplete="current-password"
           required
           value={password}

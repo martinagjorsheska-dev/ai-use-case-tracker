@@ -46,7 +46,7 @@ so **main must always be deployable**.
     ├── lib/*.test.js       # Vitest unit tests (dashboard maths, constants vs DB checks)
     ├── context/            # AuthContext (session + profile incl. role)
     ├── components/         # Layout (nav + Footer), ProtectedRoute (+ PublicOnlyRoute,
-    │                       #   managerOnly option), AuthCard form helpers, Spinner, StatusBadge,
+    │                       #   managerOnly option), AuthCard form helpers (+ PasswordField), Spinner, StatusBadge,
     │                       #   DashboardCard (+ BigNumber, StatTile, BarList, SegmentedBar),
     │                       #   Icons (icons, Logo, Avatar); StatusBadge (+ STATUS_COLORS, ToolBadge)
     └── pages/              # Login (shows DEMO_MANAGER), Signup, MyUseCases,
