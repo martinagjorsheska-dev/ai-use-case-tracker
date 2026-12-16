@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext'
 import Footer from './Footer'
 
 const linkClass = ({ isActive }) =>
-  `rounded-md px-3 py-2 text-sm font-medium ${
+  `whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium ${
     isActive ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:text-slate-900'
   }`
 
@@ -20,10 +20,10 @@ export default function Layout() {
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-6">
-            <span className="text-lg font-semibold text-slate-900">AI Use-Case Tracker</span>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-6">
+            <span className="whitespace-nowrap text-lg font-semibold text-slate-900">AI Use-Case Tracker</span>
             {user && (
-              <nav className="flex gap-1">
+              <nav className="-ml-3 flex gap-1 sm:ml-0">
                 <NavLink to="/" end className={linkClass}>
                   My use cases
                 </NavLink>

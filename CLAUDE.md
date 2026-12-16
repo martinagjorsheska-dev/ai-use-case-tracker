@@ -19,10 +19,12 @@ so **main must always be deployable**.
 ```
 .
 ├── CLAUDE.md
+├── README.md             # what the app does, live link, demo login, security, setup
 ├── .env.example            # variable names only, no values
 ├── .claude/skills/         # custom Claude Code skills (<name>/SKILL.md)
 │   └── new-dashboard-card/ # how to add a card to the manager Dashboard
 ├── public/_redirects       # "/* /index.html 200" so client routes don't 404 on refresh
+├── public/favicon.svg
 ├── supabase/
 │   ├── migrations/         # all SQL, numbered and run in order
 │   │   ├── 0001_schema.sql     # tables, checks, updated_at trigger, departments
