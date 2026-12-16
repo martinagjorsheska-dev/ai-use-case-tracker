@@ -231,7 +231,11 @@ function ReviewCard({ useCase, onSaved }) {
         <button
           onClick={handleSave}
           disabled={!dirty || busy}
-          className="btn-primary"
+          className={
+            dirty
+              ? 'btn-primary'
+              : 'inline-flex cursor-not-allowed items-center justify-center rounded-lg bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-400 ring-1 ring-inset ring-slate-200'
+          }
         >
           {busy ? 'Saving…' : 'Save'}
         </button>
