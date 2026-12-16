@@ -21,6 +21,7 @@ so **main must always be deployable**.
 ├── CLAUDE.md
 ├── README.md             # what the app does, live link, demo login, security, setup
 ├── .env.example            # variable names only, no values
+├── .github/workflows/keep-alive.yml # pings Supabase every 3 days so it never pauses
 ├── .claude/skills/         # custom Claude Code skills (<name>/SKILL.md)
 │   └── new-dashboard-card/ # how to add a card to the manager Dashboard
 ├── public/_redirects       # "/* /index.html 200" so client routes don't 404 on refresh
@@ -28,7 +29,8 @@ so **main must always be deployable**.
 ├── supabase/
 │   ├── migrations/         # all SQL, numbered and run in order
 │   │   ├── 0001_schema.sql     # tables, checks, updated_at trigger, departments
-│   │   └── 0002_security.sql   # is_manager(), sign-up + review-field triggers, RLS, grants
+│   │   ├── 0002_security.sql   # is_manager(), sign-up + review-field triggers, RLS, grants
+│   │   └── 0003_keepalive.sql  # keepalive() ping for anon (returns 'ok', reads nothing)
 │   ├── tests/
 │   │   └── security_checks.sql # run in SQL editor: every row must show passed = true
 │   └── seed.sql            # 6 sample employees (no password) + 12 use cases, re-runnable
