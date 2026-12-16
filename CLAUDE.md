@@ -23,8 +23,12 @@ so **main must always be deployable**.
 ├── .claude/skills/         # custom Claude Code skills (<name>/SKILL.md)
 ├── public/_redirects       # "/* /index.html 200" so client routes don't 404 on refresh
 ├── supabase/
-│   ├── migrations/         # all SQL: schema, triggers, RLS policies, numbered and in order
-│   └── seed.sql            # departments + sample use cases
+│   ├── migrations/         # all SQL, numbered and run in order
+│   │   ├── 0001_schema.sql     # tables, checks, updated_at trigger, departments
+│   │   └── 0002_security.sql   # is_manager(), sign-up + review-field triggers, RLS, grants
+│   ├── tests/
+│   │   └── security_checks.sql # run in SQL editor: every row must show passed = true
+│   └── seed.sql            # sample use cases
 └── src/
     ├── main.jsx            # app entry, router
     ├── lib/supabase.js     # the single Supabase client
@@ -79,7 +83,10 @@ Env vars (in `.env` locally, in Netlify site settings for production):
 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
 
 Migrations are run by pasting the SQL from `supabase/migrations/` into the Supabase SQL editor,
-in filename order.
+in filename order. After any security change, run `supabase/tests/security_checks.sql` the same
+way; every row must show `passed = true`. Add a check there for every new rule.
+
+GitHub CLI is installed at `~/.local/bin/gh` (not on PATH); use that path to open PRs.
 
 ## Rules for Claude Code
 
