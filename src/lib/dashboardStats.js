@@ -49,3 +49,17 @@ export function toolUsage(useCases, tools) {
     }))
     .sort((a, b) => b.value - a.value || tools.indexOf(a.label) - tools.indexOf(b.label))
 }
+
+// Hours/week per AI tool (In use only), every tool listed, highest first.
+export function hoursByTool(useCases, tools) {
+  return tools
+    .map((tool) => ({
+      label: tool,
+      value: roundHours(
+        useCases
+          .filter((u) => isInUse(u) && u.ai_tool === tool)
+          .reduce((sum, u) => sum + Number(u.hours_saved_per_week), 0)
+      ),
+    }))
+    .sort((a, b) => b.value - a.value || tools.indexOf(a.label) - tools.indexOf(b.label))
+}

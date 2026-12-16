@@ -2,7 +2,13 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { AI_TOOLS, STATUSES } from '../lib/constants'
 import { useDepartments } from '../lib/departments'
-import { countByStatus, hoursByDepartment, toolUsage, totalInUseHours } from '../lib/dashboardStats'
+import {
+  countByStatus,
+  hoursByDepartment,
+  hoursByTool,
+  toolUsage,
+  totalInUseHours,
+} from '../lib/dashboardStats'
 import DashboardCard, { BarList, BigNumber } from '../components/DashboardCard'
 import Spinner from '../components/Spinner'
 import { ErrorMessage } from '../components/AuthCard'
@@ -63,6 +69,10 @@ export default function Dashboard() {
 
         <DashboardCard title="Most used AI tools" subtitle="Number of use cases per tool, all statuses">
           <BarList rows={toolUsage(useCases, AI_TOOLS)} />
+        </DashboardCard>
+
+        <DashboardCard title="Hours saved per week by AI tool" subtitle="In use only">
+          <BarList rows={hoursByTool(useCases, AI_TOOLS)} unit="h" />
         </DashboardCard>
       </div>
     </div>
