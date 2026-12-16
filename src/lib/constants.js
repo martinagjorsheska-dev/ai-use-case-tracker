@@ -7,8 +7,8 @@ export const STATUSES = ['Idea', 'Testing', 'In use', 'Rejected']
 export const GITHUB_REPO_URL = 'https://github.com/martinagjorsheska-dev/ai-use-case-tracker'
 
 // Shown on the login page so the grader can test the manager role.
-// Fill in once the demo manager account exists (spec step 6).
+// Throwaway demo account; its role is set to 'manager' by hand in Supabase.
 export const DEMO_MANAGER = {
-  email: '',
-  password: '',
+  email: 'manager@demo.com',
+  password: 'DemoManager123',
 }
