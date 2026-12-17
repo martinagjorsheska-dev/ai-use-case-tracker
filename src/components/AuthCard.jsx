@@ -119,10 +119,10 @@ export function ErrorMessage({ children }) {
   )
 }
 
-export function SubmitButton({ busy, children }) {
+export function SubmitButton({ busy, busyLabel = 'Please wait…', children }) {
   return (
     <button type="submit" disabled={busy} className="btn-primary w-full">
-      {busy ? 'Please wait…' : children}
+      {busy ? busyLabel : children}
     </button>
   )
 }

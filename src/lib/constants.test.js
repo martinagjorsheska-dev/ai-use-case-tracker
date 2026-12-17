@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { AI_TOOLS, STATUSES } from './constants'
+import { AI_TOOLS, CATEGORIES, STATUSES } from './constants'
 
 // The dropdowns (constants.js) and the database CHECK constraints must allow
 // exactly the same values. This reads every migration and finds the latest
@@ -26,5 +26,9 @@ describe('constants match the database', () => {
 
   it('STATUSES equals the status CHECK constraint', () => {
     expect(STATUSES).toEqual(allowedValues('status'))
+  })
+
+  it('CATEGORIES equals the category CHECK constraint', () => {
+    expect(CATEGORIES).toEqual(allowedValues('category'))
   })
 })

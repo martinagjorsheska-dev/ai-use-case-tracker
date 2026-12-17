@@ -28,6 +28,26 @@ export default function StatusBadge({ status }) {
 }
 
 // Neutral chip for the AI tool name.
+// The AI-assigned category; shows a muted "Uncategorised" until the AI has run.
+export function CategoryBadge({ category }) {
+  if (!category) {
+    return (
+      <span className="inline-flex items-center whitespace-nowrap rounded-md border border-dashed border-slate-300 px-2 py-0.5 text-xs text-slate-400">
+        Uncategorised
+      </span>
+    )
+  }
+  return (
+    <span
+      title="Category chosen by AI"
+      className="inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-violet-50 px-2 py-0.5 text-xs font-medium text-violet-700 ring-1 ring-inset ring-violet-200"
+    >
+      <span aria-hidden="true">✦</span>
+      {category}
+    </span>
+  )
+}
+
 export function ToolBadge({ tool }) {
   return (
     <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">

@@ -19,6 +19,7 @@ declare
   m    uuid := gen_random_uuid();   -- manager M
   dept uuid;
   uc   uuid;                        -- A's use case
+  uc2  uuid;                        -- A's second use case (category checks)
   n    int;
   s    text;
   c    text;
@@ -263,6 +264,67 @@ begin
   end;
   insert into security_test_results values
     (19, 'Not-logged-in visitor cannot read profiles', r like 'blocked%' or r = '0 row(s) visible', r);
+
+  -- 20. employee cannot set a category when creating (only the AI may)
+  begin
+    perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
+    set local role authenticated;
+    insert into public.use_cases (user_id, title, problem, ai_tool, department_id, hours_saved_per_week, category)
+    values (a, 'Category test', 'Testing the rules', 'Claude', dept, 1, 'Coding')
+    returning id, category into uc2, c;
+    reset role;
+    r := 'category=' || coalesce(c, 'null');
+  exception when others then r := 'error: ' || sqlerrm;
+  end;
+  insert into security_test_results values
+    (20, 'Employee creates use case with a category -> category cleared', r = 'category=null', r);
+
+  -- 21. employee cannot change the category of their own use case
+  begin
+    perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
+    set local role authenticated;
+    update public.use_cases set category = 'Coding' where id = uc2;
+    get diagnostics n = row_count;
+    reset role;
+    r := n || ' row(s) changed';
+  exception when others then r := 'blocked: ' || sqlerrm;
+  end;
+  insert into security_test_results values
+    (21, 'Employee cannot change the category of own use case', r like 'blocked%', r);
+
+  -- 22. a manager cannot change the category by hand either
+  begin
+    perform set_config('request.jwt.claims', json_build_object('sub', m, 'role', 'authenticated')::text, true);
+    set local role authenticated;
+    update public.use_cases set category = 'Writing' where id = uc2;
+    get diagnostics n = row_count;
+    reset role;
+    r := n || ' row(s) changed';
+  exception when others then r := 'blocked: ' || sqlerrm;
+  end;
+  insert into security_test_results values
+    (22, 'Manager cannot change the category by hand', r like 'blocked%', r);
+
+  -- 23. the server side (no logged-in user, like the Edge Function) can set it
+  begin
+    perform set_config('request.jwt.claims', '', true);
+    update public.use_cases set category = 'Coding' where id = uc2
+    returning category into c;
+    r := 'category=' || coalesce(c, 'null');
+  exception when others then r := 'error: ' || sqlerrm;
+  end;
+  insert into security_test_results values
+    (23, 'Server-side AI function can set the category', r = 'category=Coding', r);
+
+  -- 24. only the 7 allowed categories are accepted
+  begin
+    update public.use_cases set category = 'Made up' where id = uc2;
+    r := 'accepted';
+  exception when check_violation then r := 'rejected';
+            when others then r := 'error: ' || sqlerrm;
+  end;
+  insert into security_test_results values
+    (24, 'Category accepts only the 7 allowed values', r = 'rejected', r);
 
   -- ---------- cleanup ----------
   perform set_config('request.jwt.claims', '', true);

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { AI_TOOLS, STATUSES } from './constants'
+import { AI_TOOLS, CATEGORIES, STATUSES } from './constants'
 import {
+  categoryUsage,
   countByStatus,
   hoursByDepartment,
   hoursByTool,
@@ -96,5 +97,21 @@ describe('roundHours', () => {
   it('rounds to one decimal and hides float noise', () => {
     expect(roundHours(0.1 + 0.2)).toBe(0.3)
     expect(roundHours(2.25)).toBe(2.3)
+  })
+})
+
+describe('categoryUsage', () => {
+  it('lists every category, most common first, and skips uncategorised', () => {
+    const rows = categoryUsage(
+      [{ category: 'Coding' }, { category: 'Writing' }, { category: 'Coding' }, { category: null }],
+      CATEGORIES
+    )
+    expect(rows).toHaveLength(CATEGORIES.length)
+    expect(rows.slice(0, 3)).toEqual([
+      { label: 'Coding', value: 2 },
+      { label: 'Writing', value: 1 },
+      { label: 'Analysis', value: 0 },
+    ])
+    expect(rows.reduce((sum, r) => sum + r.value, 0)).toBe(3)
   })
 })
