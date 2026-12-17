@@ -16,14 +16,14 @@ Built for the AI Implementers Academy with [Claude Code](https://claude.com/clau
 
 **Manager dashboard:** hours saved (In use only), use cases per status, and hours by department and by AI tool.
 
-![Manager dashboard](docs/screenshots/dashboard.jpg)
+![Manager dashboard, including the AI category card](docs/screenshots/dashboard.jpg)
 
 <table>
   <tr>
     <td width="62%" valign="top">
       <b>Review:</b> every use case with its author, filters, and status + comment per card.
       New ideas are marked <i>Needs review</i>.<br><br>
-      <img src="docs/screenshots/review.jpg" alt="Manager review page">
+      <img src="docs/screenshots/review.jpg" alt="Manager review page with AI category chips">
     </td>
     <td width="38%" valign="top">
       <b>On a phone:</b> the same dashboard, fully responsive.<br><br>
